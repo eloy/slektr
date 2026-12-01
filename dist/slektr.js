@@ -127,7 +127,7 @@ var Slektr = class {
     this.optionsContainerListEl.removeEventListener("mouseenter", this.onMouseEnterOption, true);
     window.removeEventListener("keydown", this.onKeyPress, true);
     if (this.filterInput) {
-      this.filterInput.addEventListener("input", this.filterInputChanged);
+      this.filterInput.removeEventListener("input", this.filterInputChanged);
     }
     this.filter = void 0;
     this.filteredOptions = void 0;
@@ -137,7 +137,7 @@ var Slektr = class {
     this.optionsDisplayed = false;
   }
   onClickOutside(e) {
-    if (!this.slektrEl.contains(e.target)) {
+    if (!e.composedPath().includes(this.slektrEl)) {
       this.hideOptions();
     }
   }
@@ -374,7 +374,7 @@ var Slektr = class {
   }
   buildElement() {
     let el = document.createElement("div");
-    el.className = ["slektr"].concat(Array.from(this.originalEl.classList)).unique().join(" ");
+    el.className = [.../* @__PURE__ */ new Set(["slektr", ...this.originalEl.classList])].join(" ");
     this.originalEl.after(el);
     this.slektrEl = el;
     this.buildField();

@@ -169,7 +169,7 @@ export default class Slektr {
     window.removeEventListener('keydown', this.onKeyPress, true);
 
     if (this.filterInput) {
-      this.filterInput.addEventListener('input', this.filterInputChanged);
+      this.filterInput.removeEventListener('input', this.filterInputChanged);
     }
 
     this.filter = undefined;
@@ -183,7 +183,9 @@ export default class Slektr {
 
 
   onClickOutside(e) {
-    if (!this.slektrEl.contains(e.target)) {
+    // composedPath() instead of e.target: inside a shadow DOM, listeners on
+    // window receive e.target retargeted to the shadow host
+    if (!e.composedPath().includes(this.slektrEl)) {
       this.hideOptions();
     }
   }
@@ -483,7 +485,8 @@ export default class Slektr {
   buildElement() {
     let el = document.createElement('div');
 
-    el.className = ['slektr'].concat(Array.from(this.originalEl.classList)).unique().join(' ');
+    // Set removes duplicates without relying on a non standard Array.prototype.unique
+    el.className = [...new Set(['slektr', ...this.originalEl.classList])].join(' ');
     this.originalEl.after(el);
     this.slektrEl = el;
 
