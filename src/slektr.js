@@ -152,7 +152,7 @@ export default class Slektr {
     this.optionsDisplayed = true;
 
     // Don't show local options if remote options enabled;
-    if (this.config.remoteOptions) return;
+    if (this.config.remoteOptions && !this.config.hideSearch) return;
 
     // Render local options
     let optionsEl = this.buildOptions(this.getCurrentOptions());
