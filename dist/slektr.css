@@ -1,89 +1,216 @@
 /* src/slektr.scss */
 .slektr {
   display: inline-block;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  height: auto !important;
-  padding: 0px !important;
-  margin: 0px !important;
+  box-sizing: border-box;
+  min-width: var(--slektr-min-width, 10em);
+  vertical-align: middle;
+  font-size: var(--slektr-font-size, 1em);
+  line-height: 1.4;
+  text-align: left;
+  color: var(--slektr-color, inherit);
+  background-color: var(--slektr-bg, #fff);
+  border: var(--slektr-border-width, 1px) solid var(--slektr-border-color, #d1d5db);
+  border-radius: var(--slektr-radius, 6px);
+  transition: border-color var(--slektr-transition, 0.15s ease), box-shadow var(--slektr-transition, 0.15s ease);
+}
+.slektr *,
+.slektr *::before,
+.slektr *::after {
+  box-sizing: border-box;
+}
+.slektr.slektr-open {
+  border-color: var(--slektr-primary, #2563eb);
+  box-shadow: 0 0 0 3px var(--slektr-focus-ring, rgba(37, 99, 235, 0.25));
 }
 .slektr .slektr-field {
-  padding: 2px 12px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--slektr-min-height, 2.375em);
   margin: 0px;
+  padding: var(--slektr-padding-y, 0.25em) calc(var(--slektr-padding-x, 0.75em) + 1.25em) var(--slektr-padding-y, 0.25em) var(--slektr-padding-x, 0.75em);
   cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: -moz-none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.slektr .slektr-field::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--slektr-padding-x, 0.75em);
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 1.5px solid var(--slektr-muted-color, #6b7280);
+  border-bottom: 1.5px solid var(--slektr-muted-color, #6b7280);
+  transform: translateY(-75%) rotate(45deg);
+  transition: transform var(--slektr-transition, 0.15s ease);
+  pointer-events: none;
+}
+.slektr.slektr-open .slektr-field::after {
+  transform: translateY(-25%) rotate(-135deg);
 }
 .slektr .slektr-field-single {
-  display: flex;
-  flex-direction: row;
+  flex-wrap: nowrap;
   justify-content: space-between;
-  align-items: center;
 }
-.slektr .slektr-options-container {
-  position: absolute;
-  z-index: 99999;
-  background-color: white;
-  border: 1px solid #ccc;
-  padding: 6px 6px;
+.slektr .slektr-field-multiple {
+  padding-left: calc(var(--slektr-padding-x, 0.75em) - 0.375em);
 }
-.slektr .slektr-options-container-list {
-  max-height: 200px;
-  margin: 0px;
-  overflow: auto;
+.slektr .slektr-prompt {
+  flex: 1 1 auto;
+  color: var(--slektr-muted-color, #6b7280);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.slektr input.slektr-options-filter-input {
-  width: 100%;
-  margin-bottom: 12px;
+.slektr .slektr-field-multiple .slektr-prompt {
+  padding-left: 0.375em;
 }
-.slektr .slektr-option {
-  border: 1px solid transparent;
-  border-radius: 4px;
-  margin: 1px 6px 1px 0;
-  padding: 6px 6px;
-}
-.slektr .slektr-option.selected {
-  background-color: red;
-  color: white;
-}
-.slektr .slektr-option.current_selection {
-  border: 1px solid red;
-  margin: none;
-}
-.slektr .slektr-option:hover {
-  cursor: pointer;
-}
-.slektr .slektr-option-group {
-  font-weight: bold;
+.slektr .slektr-single-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .slektr .slektr-multiple-option {
   display: inline-flex;
   align-items: center;
-  border-radius: 4px;
-  background-color: #ccc;
-  padding: 2px 6px;
-  margin: 2px 4px;
+  max-width: 100%;
+  margin: 0.125em 0.25em 0.125em 0;
+  padding: 0 0.5em;
+  font-size: 0.875em;
+  line-height: 1.6;
+  color: var(--slektr-tag-color, inherit);
+  background-color: var(--slektr-tag-bg, #f3f4f6);
+  border: 1px solid var(--slektr-tag-border-color, #e5e7eb);
+  border-radius: var(--slektr-tag-radius, 4px);
 }
-.slektr .slektr-multiple-option.slektr-multiple-option-label {
-  padding-right: 6px;
+.slektr .slektr-multiple-option .slektr-multiple-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .slektr .slektr-multiple-option-delete,
 .slektr .slektr-single-option-delete {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: auto;
   margin: 0;
   padding: 0;
-  border: none;
+  color: var(--slektr-delete-color, #9ca3af);
   background: none;
-  height: 20px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 0;
+  transition: color var(--slektr-transition, 0.15s ease);
+}
+.slektr .slektr-multiple-option-delete:hover,
+.slektr .slektr-single-option-delete:hover {
+  color: var(--slektr-delete-hover-color, #dc2626);
+}
+.slektr .slektr-multiple-option-delete:focus-visible,
+.slektr .slektr-single-option-delete:focus-visible {
+  outline: 2px solid var(--slektr-primary, #2563eb);
+  outline-offset: 1px;
+}
+.slektr .slektr-multiple-option-delete {
+  margin-left: 0.25em;
+  margin-right: -0.25em;
+}
+.slektr .slektr-single-option-delete {
+  margin-left: 0.375em;
+}
+.slektr .slektr-multiple-option-delete svg,
+.slektr .slektr-single-option-delete svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
 }
 .slektr svg {
   pointer-events: none;
 }
+.slektr .slektr-options-container {
+  position: absolute;
+  z-index: var(--slektr-z-index, 99999);
+  margin-top: var(--slektr-dropdown-offset, 4px);
+  margin-left: calc(-1 * var(--slektr-border-width, 1px));
+  padding: 0.25em;
+  color: var(--slektr-color, inherit);
+  background-color: var(--slektr-dropdown-bg, #fff);
+  border: var(--slektr-border-width, 1px) solid var(--slektr-border-color, #d1d5db);
+  border-radius: var(--slektr-radius, 6px);
+  box-shadow: var(--slektr-dropdown-shadow, 0 10px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06));
+}
+.slektr .slektr-options-filter-container {
+  padding: 0.125em 0.125em 0.375em;
+}
+.slektr input.slektr-options-filter-input {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0.375em 0.625em;
+  font: inherit;
+  color: inherit;
+  background-color: var(--slektr-input-bg, #fff);
+  border: 1px solid var(--slektr-border-color, #d1d5db);
+  border-radius: var(--slektr-option-radius, 4px);
+  outline: none;
+  transition: border-color var(--slektr-transition, 0.15s ease), box-shadow var(--slektr-transition, 0.15s ease);
+}
+.slektr input.slektr-options-filter-input:focus {
+  border-color: var(--slektr-primary, #2563eb);
+  box-shadow: 0 0 0 3px var(--slektr-focus-ring, rgba(37, 99, 235, 0.25));
+}
+.slektr .slektr-options-container-list {
+  max-height: var(--slektr-dropdown-max-height, 240px);
+  margin: 0px;
+  padding: 0px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.slektr .slektr-option {
+  margin: 0;
+  padding: var(--slektr-option-padding-y, 0.375em) var(--slektr-option-padding-x, 0.625em);
+  padding-left: calc(var(--slektr-option-padding-x, 0.625em) + var(--slektr-level, 0) * var(--slektr-indent, 0.75em));
+  border-radius: var(--slektr-option-radius, 4px);
+  cursor: pointer;
+}
+.slektr .slektr-option.selected {
+  color: var(--slektr-selected-color, #1d4ed8);
+  background-color: var(--slektr-selected-bg, #eff6ff);
+  font-weight: 500;
+}
+.slektr .slektr-option.current_selection {
+  color: var(--slektr-highlight-color, #fff);
+  background-color: var(--slektr-highlight-bg, #2563eb);
+}
+.slektr .slektr-option-group {
+  padding: 0.625em var(--slektr-option-padding-x, 0.625em) 0.25em;
+  padding-left: calc(var(--slektr-option-padding-x, 0.625em) + var(--slektr-level, 0) * var(--slektr-indent, 0.75em));
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--slektr-muted-color, #6b7280);
+  cursor: default;
+}
 .slektr .slektr-fetch-options-spinner {
-  padding-left: 12px;
-  border: 8px solid #ccc;
-  border-top: 8px solid red;
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0.75em auto;
+  border: 2px solid var(--slektr-border-color, #d1d5db);
+  border-top-color: var(--slektr-primary, #2563eb);
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: slektr-spin 2s linear infinite;
+  animation: slektr-spin 0.8s linear infinite;
 }
 @keyframes slektr-spin {
   0% {

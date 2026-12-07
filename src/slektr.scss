@@ -1,110 +1,299 @@
-$primary_color: red;
-$grey: #ccc;
+@use "sass:map";
+
+// Default theme. Every value can be overridden at runtime with a CSS custom
+// property named --slektr-<key>, set on :root, any ancestor or a .slektr element.
+$defaults: (
+  font-size: 1em,
+  color: inherit,
+  bg: #fff,
+  border-color: #d1d5db,
+  border-width: 1px,
+  radius: 6px,
+  min-width: 10em,
+  min-height: 2.375em,
+  padding-y: 0.25em,
+  padding-x: 0.75em,
+  muted-color: #6b7280,
+  primary: #2563eb,
+  focus-ring: rgba(37, 99, 235, 0.25),
+  highlight-bg: #2563eb,
+  highlight-color: #fff,
+  selected-bg: #eff6ff,
+  selected-color: #1d4ed8,
+  tag-bg: #f3f4f6,
+  tag-color: inherit,
+  tag-border-color: #e5e7eb,
+  tag-radius: 4px,
+  delete-color: #9ca3af,
+  delete-hover-color: #dc2626,
+  dropdown-bg: #fff,
+  dropdown-offset: 4px,
+  dropdown-max-height: 240px,
+  dropdown-shadow: (0 10px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06)),
+  z-index: 99999,
+  option-padding-y: 0.375em,
+  option-padding-x: 0.625em,
+  option-radius: 4px,
+  indent: 0.75em,
+  input-bg: #fff,
+  transition: 0.15s ease
+);
+
+@function v($name) {
+  @return var(--slektr-#{$name}, #{map.get($defaults, $name)});
+}
+
+// Left padding of options and groups grows with the nesting level, which is
+// exposed by the JS as the --slektr-level custom property
+$level-padding: calc(#{v(option-padding-x)} + var(--slektr-level, 0) * #{v(indent)});
 
 .slektr {
   display: inline-block;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  height: auto !important;
-  padding: 0px !important;
-  margin: 0px !important;
+  box-sizing: border-box;
+  min-width: v(min-width);
+  vertical-align: middle;
+  font-size: v(font-size);
+  line-height: 1.4;
+  text-align: left;
+  color: v(color);
+  background-color: v(bg);
+  border: v(border-width) solid v(border-color);
+  border-radius: v(radius);
+  transition: border-color v(transition), box-shadow v(transition);
 
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
+  &.slektr-open {
+    border-color: v(primary);
+    box-shadow: 0 0 0 3px v(focus-ring);
+  }
+
+  // Field
 
   .slektr-field {
-    padding: 2px 12px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: v(min-height);
     margin: 0px;
+    // Leave room on the right for the caret
+    padding: v(padding-y) calc(#{v(padding-x)} + 1.25em) v(padding-y) v(padding-x);
     cursor: pointer;
+    user-select: none;
+  }
+
+  // Caret
+  .slektr-field::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: v(padding-x);
+    width: 0.45em;
+    height: 0.45em;
+    border-right: 1.5px solid v(muted-color);
+    border-bottom: 1.5px solid v(muted-color);
+    transform: translateY(-75%) rotate(45deg);
+    transition: transform v(transition);
+    pointer-events: none;
+  }
+
+  &.slektr-open .slektr-field::after {
+    transform: translateY(-25%) rotate(-135deg);
   }
 
   .slektr-field-single {
-    display: flex;
-    flex-direction: row;
+    flex-wrap: nowrap;
     justify-content: space-between;
-    align-items: center;
-  }
-  .slektr-options-container {
-    position: absolute;
-    z-index: 99999;
-    background-color: white;
-    border: 1px solid $grey;
-    padding: 6px 6px;
   }
 
-  .slektr-options-container-list {
-    max-height: 200px;
-    margin: 0px;
-    overflow: auto;
+  .slektr-field-multiple {
+    padding-left: calc(#{v(padding-x)} - 0.375em);
   }
 
-  input.slektr-options-filter-input {
-    width: 100%;
-    margin-bottom: 12px;
+  .slektr-prompt {
+    flex: 1 1 auto;
+    color: v(muted-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .slektr-option {
-    border: 1px solid transparent;
-    border-radius: 4px;
-    margin: 1px 6px 1px 0;
-    padding: 6px 6px;
+  .slektr-field-multiple .slektr-prompt {
+    padding-left: 0.375em;
   }
 
-  .slektr-option.selected {
-    background-color: $primary_color;
-    color: white;
+  .slektr-single-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .slektr-option.current_selection {
-    border: 1px solid $primary_color;
-    margin: none;
-  }
-
-  .slektr-option:hover {
-    cursor: pointer;
-  }
-
-
-  .slektr-option-group {
-    font-weight: bold;
-  }
+  // Values of multiple selects
 
   .slektr-multiple-option {
     display: inline-flex;
     align-items: center;
-    border-radius: 4px;
-    background-color: $grey;
-    padding: 2px 6px;
-    margin: 2px 4px;
-  }
-  .slektr-multiple-option.slektr-multiple-option-label {
-    padding-right: 6px;
+    max-width: 100%;
+    margin: 0.125em 0.25em 0.125em 0;
+    padding: 0 0.5em;
+    font-size: 0.875em;
+    line-height: 1.6;
+    color: v(tag-color);
+    background-color: v(tag-bg);
+    border: 1px solid v(tag-border-color);
+    border-radius: v(tag-radius);
   }
 
+  .slektr-multiple-option .slektr-multiple-option-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Delete buttons
+
   .slektr-multiple-option-delete, .slektr-single-option-delete {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: auto;
     margin: 0;
     padding: 0;
-    border: none;
+    color: v(delete-color);
     background: none;
-    height: 20px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    line-height: 0;
+    transition: color v(transition);
+
+    &:hover {
+      color: v(delete-hover-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid v(primary);
+      outline-offset: 1px;
+    }
+  }
+
+  .slektr-multiple-option-delete {
+    margin-left: 0.25em;
+    margin-right: -0.25em;
+  }
+
+  .slektr-single-option-delete {
+    margin-left: 0.375em;
+  }
+
+  .slektr-multiple-option-delete svg, .slektr-single-option-delete svg {
+    width: 1.25em;
+    height: 1.25em;
+    fill: currentColor;
   }
 
   svg {
     pointer-events: none;
   }
 
+  // Dropdown
+
+  .slektr-options-container {
+    position: absolute;
+    z-index: v(z-index);
+    // Align the outer edges of the dropdown with the field
+    margin-top: v(dropdown-offset);
+    margin-left: calc(-1 * #{v(border-width)});
+    padding: 0.25em;
+    color: v(color);
+    background-color: v(dropdown-bg);
+    border: v(border-width) solid v(border-color);
+    border-radius: v(radius);
+    box-shadow: v(dropdown-shadow);
+  }
+
+  .slektr-options-filter-container {
+    padding: 0.125em 0.125em 0.375em;
+  }
+
+  input.slektr-options-filter-input {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0.375em 0.625em;
+    font: inherit;
+    color: inherit;
+    background-color: v(input-bg);
+    border: 1px solid v(border-color);
+    border-radius: v(option-radius);
+    outline: none;
+    transition: border-color v(transition), box-shadow v(transition);
+
+    &:focus {
+      border-color: v(primary);
+      box-shadow: 0 0 0 3px v(focus-ring);
+    }
+  }
+
+  .slektr-options-container-list {
+    max-height: v(dropdown-max-height);
+    margin: 0px;
+    padding: 0px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .slektr-option {
+    margin: 0;
+    padding: v(option-padding-y) v(option-padding-x);
+    padding-left: $level-padding;
+    border-radius: v(option-radius);
+    cursor: pointer;
+  }
+
+  .slektr-option.selected {
+    color: v(selected-color);
+    background-color: v(selected-bg);
+    font-weight: 500;
+  }
+
+  // Declared after .selected so the keyboard/mouse highlight wins
+  .slektr-option.current_selection {
+    color: v(highlight-color);
+    background-color: v(highlight-bg);
+  }
+
+  .slektr-option-group {
+    padding: 0.625em v(option-padding-x) 0.25em;
+    padding-left: $level-padding;
+    font-size: 0.75em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: v(muted-color);
+    cursor: default;
+  }
+
   .slektr-fetch-options-spinner {
-    padding-left: 12px;
-    border: 8px solid $grey;
-    border-top: 8px solid $primary_color;
+    width: 1.5em;
+    height: 1.5em;
+    margin: 0.75em auto;
+    border: 2px solid v(border-color);
+    border-top-color: v(primary);
     border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    animation: slektr-spin 2s linear infinite;
+    animation: slektr-spin 0.8s linear infinite;
   }
+}
 
-  @keyframes slektr-spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-
+@keyframes slektr-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }

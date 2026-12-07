@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Slektr demo</title>
+  <link rel="stylesheet" href="../dist/slektr.css">
+  <style>
+    body { font-family: system-ui, sans-serif; font-size: 15px; color: #1f2937; margin: 40px; }
+    h2 { font-size: 16px; margin: 32px 0 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+    .field { width: 260px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+    .field .slektr { width: 100%; }
+
+    /* Theme example: custom properties scoped to a container */
+    .dark { padding: 24px; border-radius: 8px; background: #111827; color: #f9fafb; --slektr-bg: #1f2937; --slektr-dropdown-bg: #1f2937; --slektr-input-bg: #111827; --slektr-border-color: #374151; --slektr-muted-color: #9ca3af; --slektr-tag-bg: #374151; --slektr-tag-border-color: #4b5563; --slektr-selected-bg: #1e3a8a; --slektr-selected-color: #bfdbfe; }
+    .compact { --slektr-min-height: 1.75em; --slektr-font-size: 13px; --slektr-radius: 3px; --slektr-primary: #059669; --slektr-highlight-bg: #059669; --slektr-focus-ring: rgba(5, 150, 105, 0.25); }
+  </style>
+</head>
+<body>
+  <!-- Development playground: build first (npm run build), serve the project root over HTTP and open /demo/ -->
+  <h2>Default theme</h2>
+  <div class="row">
+    <div class="field">
+      <label>Single</label>
+      <select name="color">
+        <option value="red">Red</option>
+        <option value="green" selected>Green</option>
+        <option value="blue">Blue</option>
+        <option value="yellow">Yellow</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Single, allowBlank and placeholder</label>
+      <select name="fruit" data-allow-blank="true" data-placeholder="Pick a fruit">
+        <option value="">--</option>
+        <option value="apple" selected>Apple</option>
+        <option value="pear">Pear</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Multiple</label>
+      <select name="tags[]" multiple>
+        <option value="js" selected>JavaScript</option>
+        <option value="rb" selected>Ruby</option>
+        <option value="py" selected>Python</option>
+        <option value="go">Go</option>
+        <option value="rs">Rust</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Groups</label>
+      <select name="city">
+        <optgroup label="Spain">
+          <option value="mad">Madrid</option>
+          <option value="bcn" selected>Barcelona</option>
+          <option value="vlc">Valencia</option>
+        </optgroup>
+        <optgroup label="France">
+          <option value="par">Paris</option>
+          <option value="lyo">Lyon</option>
+        </optgroup>
+      </select>
+    </div>
+  </div>
+
+  <h2>Dark theme (custom properties on a container)</h2>
+  <div class="row dark">
+    <div class="field">
+      <label>Single</label>
+      <select name="dark_color">
+        <option value="red">Red</option>
+        <option value="green" selected>Green</option>
+        <option value="blue">Blue</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Multiple</label>
+      <select name="dark_tags[]" multiple>
+        <option value="js" selected>JavaScript</option>
+        <option value="rb">Ruby</option>
+        <option value="py">Python</option>
+      </select>
+    </div>
+  </div>
+
+  <h2>Compact green theme</h2>
+  <div class="row compact">
+    <div class="field">
+      <label>Single</label>
+      <select name="size">
+        <option value="s">Small</option>
+        <option value="m" selected>Medium</option>
+        <option value="l">Large</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Multiple</label>
+      <select name="sizes[]" multiple>
+        <option value="s" selected>Small</option>
+        <option value="m" selected>Medium</option>
+        <option value="l">Large</option>
+      </select>
+    </div>
+  </div>
+
+  <script type="module">
+    import Slektr from '../dist/slektr.js';
+    for (let el of document.querySelectorAll('select')) {
+      new Slektr(el);
+    }
+  </script>
+</body>
+</html>
